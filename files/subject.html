@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subject | StudyBrief</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><h1 id="title">Subject</h1><p>Study the notes or take a quiz</p></header>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <main>
+<section>
+<button class="btn" id="study">Study</button>
+<button class="btn" id="free">Quiz without time</button>
+<button class="btn" id="timed">Quiz with time (30s per question)</button>
+</section>
+<section id="box"></section>
+  </main>
+  <footer>&copy; 2026 StudyBrief | <a href="about.html">About</a> <a href="contact.html">Contact</a> <a href="privacy.html">Privacy Policy</a></footer>
+<script src="data.js"></script>
+<script>
+const s = SUBJECTS[new URLSearchParams(location.search).get('s')] || SUBJECTS.current;
+let clock;
+title.textContent = s.name;
+function notes() {
+  clearInterval(clock);
+  box.innerHTML = '<h2>Study notes</h2><ul>' + s.notes.map(n => `<li>${n}</li>`).join('') + '</ul>';
+}
+function quiz(useTime) {
+  clearInterval(clock);
+  if (!s.quiz.length) { box.innerHTML = '<p>Questions are coming soon.</p>'; return; }
+  const answers = [];
+  box.innerHTML = '<p id="timer"></p>' + s.quiz.map(([q, ...opts], i) => {
+    answers[i] = opts[0];
+    const mixed = opts.sort.call([...opts], () => Math.random() - 0.5);
+    return `<fieldset><legend>${i + 1}. ${q}</legend>` +
+      mixed.map(o => `<label><input type="radio" name="q${i}" value="${o}"> ${o}</label>`).join('') + '</fieldset>';
+  }).join('') + '<button class="btn" id="submit">Submit quiz</button><h2 id="score" aria-live="polite"></h2>';
+  const finish = () => {
+    clearInterval(clock);
+    let score = 0;
+    box.querySelectorAll('fieldset').forEach((f, i) => {
+      f.querySelectorAll('input').forEach(r => {
+        if (r.value === answers[i]) { r.parentNode.className = 'right'; if (r.checked) score++; }
+        else if (r.checked) r.parentNode.className = 'wrong';
+        r.disabled = true;
+      });
+    });
+    document.getElementById('score').textContent = `You scored ${score} out of ${answers.length}`;
+    document.getElementById('submit').hidden = true;
+  };
+  document.getElementById('submit').onclick = finish;
+  const t = document.getElementById('timer');
+  if (!useTime) { t.remove(); return; }
+  const end = Date.now() + answers.length * 30000;
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    t.textContent = `Time left: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    if (!left) finish();
+  };
+  clock = setInterval(tick, 500);
+  tick();
+}
+study.onclick = notes;
+free.onclick = () => quiz(false);
+timed.onclick = () => quiz(true);
+notes();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudyBrief | StudyBrief</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><h1 id="title">StudyBrief</h1><p>Exam prep notes and quizzes for every subject</p></header>
+  <nav>
+    <a href="index.html" aria-current="page">Home</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <main>
+<h2>Choose a subject</h2>
+<div class="grid" id="grid"></div>
+  </main>
+  <footer>&copy; 2026 StudyBrief | <a href="about.html">About</a> <a href="contact.html">Contact</a> <a href="privacy.html">Privacy Policy</a></footer>
+<script src="data.js"></script>
+<script>
+for (const [id, s] of Object.entries(SUBJECTS))
+  grid.innerHTML += `<a class="tile" style="--c:${s.color}" href="subject.html?s=${id}">${s.name}</a>`;
+</script>
+</body>
+</html>
